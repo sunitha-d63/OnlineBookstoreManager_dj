@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+{% block content %}
+  <h2>Books</h2>
+  <form method="get">
+    <input name="q" placeholder="Search by title…" value="{{ q }}">
+    <select name="sort">
+      <option value="">Sort</option>
+      <option value="price" {% if sort == "price" %}selected{% endif %}>Price</option>
+      <option value="author" {% if sort == "author" %}selected{% endif %}>Author</option>
+
+    </select>
+    <button type="submit">Go</button>
+  </form>
+  <table border="1">
+    <thead><tr><th>Title</th><th>Author</th><th>Price</th><th>Discount%</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></td>
+        <td>{{ book.author }}</td>
+        <td>{{ book.price }}</td>
+        <td>{{ book.discount_percent }}</td>
+        <td>
+          {% if user.is_staff %}
+            <a href="{% url 'book_edit' book.pk %}">Edit</a> |
+            <a href="{% url 'book_delete' book.pk %}">Delete</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div>
+    {% if books.has_previous %}
+      <a href="?q={{ q }}&sort={{ sort }}&page={{ books.previous_page_number }}">Prev</a>
+    {% endif %}
+    Page {{ books.number }} of {{ books.paginator.num_pages }}
+    {% if books.has_next %}
+      <a href="?q={{ q }}&sort={{ sort }}&page={{ books.next_page_number }}">Next</a>
+    {% endif %}
+  </div>
+  {% if user.is_staff %}
+    <p><a href="{% url 'book_add' %}">Add Book</a></p>
+  {% endif %}
+{% endblock %}
